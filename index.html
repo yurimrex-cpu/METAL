@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metalúrgica Digital</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+  <!-- CABEÇALHO E MENU -->
+  <header>
+    < div class="topo-container">
+      
+      <div class="topo">
+        <div class="marca">
+          <div class="marca-icone">🏭</div>
+          <div>
+            <b>METALÚRGICA DIGITAL <em>IHM v2.4</em> <span class="online">• IoT Online</span></b>
+            <small>Planta Industrial • Células Robotizadas & Estamparia</small>
+          </div>
+        </div>
+
+        <div class="status-topo">
+          <div class="botoes-modo">
+            <button id="btn-tecnico" class="modo ativo" onclick="mudarModo('tecnico')">🔧 Modo Técnico (Tablet)</button>
+            <button id="btn-engenheiro" class="modo" onclick="mudarModo('engenheiro')">📈 Modo Engenheiro (Gestão)</button>
+          </div>
+          <div class="turno">🕒 Turno 02 • <span id="relogio">20:44</span></div>
+        </div>
+      </div>
+
+      <!-- ABAS DAS 4 TELAS -->
+      <nav class="abas">
+        <button class="aba ativo" onclick="abrirTela(0)">1. Monitoramento & Alertas <span class="badge vermelho">4</span></button>
+        <button class="aba" onclick="abrirTela(1)">2. Detalhe do Robô / Ativo</button>
+        <button class="aba" onclick="abrirTela(2)">3. Ordem de Serviço (OS) <span id="contador-os-aba" class="badge azul">1</span></button>
+        <button class="aba" onclick="abrirTela(3)">4. Comunicados & Decisões</button>
+      </nav>
+
+    </div>
+  </header>
+
+  <main class="conteudo">
+
+    <!-- FAIXA DE AVISO DO MODO ATUAL -->
+    <div class="aviso-modo">
+      <div class="aviso-esq">
+        <div class="aviso-icone" id="icone-modo">🔧</div>
+        <div>
+          <b id="titulo-modo">Visão: Técnico de Manutenção (Tablet Chão de Fábrica)</b>
+          <p id="desc-modo">Controles ampliados para toque (touch-friendly), alertas críticos em destaque e acesso direto à Ordem de Serviço.</p>
+        </div>
+      </div>
+      <span class="etiqueta">🛡️ Dados Restritos de Planta</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TELA 1: MONITORAMENTO & ALERTAS            -->
+    <!-- ========================================== -->
+    <section id="tela-0" class="tela ativa">
+      
+      <div class="titulo-secao">
+        <h2>Monitoramento da Linha de Produção</h2>
+        <small>Telemetria atualizada via sensores IoT (Simulação Client-Side)</small>
+      </div>
+
+      <!-- Alerta vermelho urgente -->
+      <div class="alerta-urgente">
+        <div class="alerta-esq">
+          <div class="alerta-bola">!</div>
+          <div>
+            <span class="tag-vermelha">AÇÃO IMEDIATA NECESSÁRIA</span>
+            <small class="texto-vermelho">2 equipamento(s) em falha crítica</small>
+            <h3>Robô Solda Ponto KUKA KR-210 (R-01) — Solda Ponto</h3>
+            <p>Sobreaquecimento crítico no transformador de solda (94°C). Bloqueio automático acionado.</p>
+          </div>
+        </div>
+        <div class="alerta-botoes">
+          <button class="btn-branco" onclick="verDetalhes('R-01')">🔍 Inspecionar Robô</button>
+          <button class="btn-vermelho" onclick="irParaOS('R-01')">🔧 Abrir OS Urgente</button>
+        </div>
+      </div>
+
+      <!-- 4 Cards de Resumo (KPIs) -->
+      <div class="resumo-linha">
+        <div class="resumo-card">
+          <small>OEE GLOBAL DA PLANTA</small>
+          <div class="valor-linha"><b>78.4%</b> <span class="tag-verde">Meta: 85%</span></div>
+          <p>Eficiência Global dos Equipamentos no turno</p>
+        </div>
+
+        <div class="resumo-card">
+          <small>ATIVOS EM OPERAÇÃO (OK)</small>
+          <div class="valor-linha"><b>2</b> <span class="sub">de 6 ativos</span></div>
+          <p>Parâmetros nominais de corrente e vibração</p>
+        </div>
+
+        <div class="resumo-card">
+          <small>ALERTA PREDITIVO (ATENÇÃO)</small>
+          <div class="valor-linha"><b>2</b> <span class="tag-amarela">Monitorar</span></div>
+          <p>Desvio de temperatura ou ciclo próximo à revisão</p>
+        </div>
+
+        <div class="resumo-card">
+          <small>PARADA / FALHA CRÍTICA</small>
+          <div class="valor-linha"><b>2</b> <span class="tag-vermelha-clara">Crítico</span></div>
+          <p>Equipamentos bloqueados aguardando OS</p>
+        </div>
+      </div>
+
+      <!-- Barra de Busca e Filtros -->
+      <div class="box-branco">
+        <div class="filtros-topo">
+          <div class="campo">
+            <label>BUSCAR ATIVO / CÓDIGO IOT</label>
+            <input type="text" id="busca" placeholder="Ex: R-01, KUKA, Solda, Prensa..." onkeyup="filtrarMaquinas()">
+          </div>
+
+          <div class="campo">
+            <label>SETOR DA PLANTA</label>
+            <select id="filtro-setor" onchange="filtrarMaquinas()">
+              <option value="todos">Todos os Setores (4)</option>
+              <option value="Solda Ponto">Solda Ponto</option>
+              <option value="Solda MIG">Solda MIG</option>
+              <option value="Estamparia">Estamparia</option>
+              <option value="Pintura">Pintura</option>
+            </select>
+          </div>
+
+          <button class="btn-limpar" onclick="limparFiltros()">Limpar Filtros</button>
+        </div>
+
+        <div class="filtros-estado">
+          <span>ESTADO:</span>
+          <button class="filtro-btn ativo" onclick="mudarEstado('todos', this)">Todos</button>
+          <button class="filtro-btn" onclick="mudarEstado('ok', this)"><i class="bolinha verde"></i> Ok (Normal)</button>
+          <button class="filtro-btn" onclick="mudarEstado('atencao', this)"><i class="bolinha amarela"></i> Atenção</button>
+          <button class="filtro-btn" onclick="mudarEstado('falha', this)"><i class="bolinha vermelha"></i> Falha Crítica</button>
+        </div>
+      </div>
+
+      <!-- Grade das 6 Máquinas -->
+      <div class="grade-maquinas" id="lista-maquinas"></div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TELA 2: DETALHE DO ROBÔ / ATIVO            -->
+    <!-- ========================================== -->
+    <section id="tela-1" class="tela">
+      
+      <div class="barra-voltar">
+        <button class="btn-branco" onclick="abrirTela(0)">← Voltar ao Monitoramento</button>
+        <div class="trocar-ativo">
+          <label>TROCAR ATIVO:</label>
+          <select id="select-ativo" onchange="carregarDetalhe(this.value)">
+            <option value="R-01">[R-01] Robô Solda Ponto KUKA KR-210</option>
+            <option value="R-02">[R-02] Robô Solda MIG ABB IRB-2600</option>
+            <option value="P-04">[P-04] Prensa Hidráulica Schuler 800T</option>
+            <option value="R-05">[R-05] Robô Solda Ponto FANUC R-2000iC</option>
+            <option value="PT-02">[PT-02] Cabine Pintura Eletrostática Dürr</option>
+            <option value="R-08">[R-08] Robô Solda MIG Yaskawa Motoman</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Cabeçalho do Robô Selecionado -->
+      <div class="box-branco detalhe-topo">
+        <div class="detalhe-esq">
+          <div class="robo-icone">🦾</div>
+          <div>
+            <div class="tags-detalhe">
+              <span class="codigo" id="det-codigo">R-01</span>
+              <span class="status-tag vermelho" id="det-status">FALHA</span>
+              <span class="setor-tag" id="det-setor">Setor: Solda Ponto</span>
+            </div>
+            <h2 id="det-nome">Robô Solda Ponto KUKA KR-210</h2>
+            <p id="det-sub">Célula principal de ponteamento estrutural do chassi — Linha Automotiva A.</p>
+          </div>
+        </div>
+        <button class="btn-azul" onclick="irParaOS(document.getElementById('det-codigo').innerText)">Abrir Ordem de Serviço para este Ativo</button>
+      </div>
+
+      <!-- 4 Sensores do Robô -->
+      <div class="resumo-linha">
+        <div class="resumo-card">
+          <small>🌡️ TEMPERATURA</small>
+          <b id="det-temp" class="texto-vermelho">94 °C</b>
+          <p>Limite nominal: 80 °C</p>
+        </div>
+        <div class="resumo-card">
+          <small>⚡ CORRENTE ELÉTRICA</small>
+          <b id="det-corrente">48.5 A</b>
+          <p>Trifásico 380V</p>
+        </div>
+        <div class="resumo-card">
+          <small>🔄 CICLOS OPERADOS</small>
+          <b id="det-ciclos">142.890</b>
+          <p>Revisão a cada 150k</p>
+        </div>
+        <div class="resumo-card">
+          <small>〰️ VIBRAÇÃO EIXO</small>
+          <b id="det-vibracao">4.2 mm/s</b>
+          <p>ISO 10816-3</p>
+        </div>
+      </div>
+
+      <!-- Tabela Técnica + Histórico -->
+      <div class="duas-colunas">
+        <div class="box-branco">
+          <h3>📋 Especificações Técnicas do Equipamento</h3>
+          <table class="tabela-tecnica">
+            <thead>
+              <tr>
+                <th>PARÂMETRO TÉCNICO</th>
+                <th>ESPECIFICAÇÃO</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Fabricante / Modelo</td><td id="det-modelo">KUKA Robotics KR 210 R2700</td></tr>
+              <tr><td>Carga Útil Máxima</td><td>210 kg / Alcance 2.700 mm</td></tr>
+              <tr><td>Controlador IHM</td><td>KR C4 Industrial Ethernet</td></tr>
+              <tr><td>Pinça de Solda</td><td>Servo-pinça MFDC 1000Hz</td></tr>
+              <tr><td>Protocolo IoT</td><td>OPC-UA / MQTT Broker Planta 01</td></tr>
+              <tr><td>Última Preventiva</td><td>12/10/2026</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="box-branco">
+          <h3>🕒 Histórico de Alertas e Telemetria IoT</h3>
+          <div class="lista-historico">
+            <div class="item-hist">
+              <span class="bolinha-hist vermelha">✕</span>
+              <div class="hist-info">
+                <div class="hist-topo"><b class="texto-vermelho">FALHA</b> <small>Hoje, 19:42</small></div>
+                <p>Alarme E-402: Temperatura do transformador excedeu 90°C.</p>
+              </div>
+            </div>
+
+            <div class="item-hist">
+              <span class="bolinha-hist amarela">!</span>
+              <div class="hist-info">
+                <div class="hist-topo"><b class="texto-amarelo">ATENÇÃO</b> <small>Hoje, 18:15</small></div>
+                <p>Pré-alarme térmico: 82°C detectado durante pico de ciclo.</p>
+              </div>
+            </div>
+
+            <div class="item-hist">
+              <span class="bolinha-hist verde">✓</span>
+              <div class="hist-info">
+                <div class="hist-topo"><b class="texto-verde">OK</b> <small>Ontem, 14:10</small></div>
+                <p>Calibração de eletrodos concluída sem desvios.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TELA 3: ORDEM DE SERVIÇO (OS)              -->
+    <!-- ========================================== -->
+    <section id="tela-2" class="tela">
+      
+      <div class="titulo-secao">
+        <h2>Abertura e Gestão de Ordem de Serviço (OS)</h2>
+        <small>Registre ocorrências de manutenção corretiva ou preditiva com validação de dados e salvamento de rascunho local.</small>
+      </div>
+
+      <div class="duas-colunas">
+        <!-- Formulário Nova OS -->
+        <div class="box-branco">
+          <div class="box-titulo">
+            <h3>📝 Nova Ordem de Serviço</h3>
+            <small>* Campos obrigatórios</small>
+          </div>
+
+          <form id="form-os" onsubmit="emitirOS(event)">
+            <div class="campo">
+              <label>Equipamento / Robô Alvo *</label>
+              <select id="os-equipamento" required>
+                <option value="">Selecione o equipamento...</option>
+                <option value="[R-01] Robô Solda Ponto KUKA KR-210">[R-01] Robô Solda Ponto KUKA KR-210</option>
+                <option value="[R-02] Robô Solda MIG ABB IRB-2600">[R-02] Robô Solda MIG ABB IRB-2600</option>
+                <option value="[P-04] Prensa Hidráulica Schuler 800T">[P-04] Prensa Hidráulica Schuler 800T</option>
+                <option value="[R-05] Robô Solda Ponto FANUC R-2000iC">[R-05] Robô Solda Ponto FANUC R-2000iC</option>
+                <option value="[PT-02] Cabine Pintura Eletrostática Dürr">[PT-02] Cabine Pintura Eletrostática Dürr</option>
+                <option value="[R-08] Robô Solda MIG Yaskawa Motoman">[R-08] Robô Solda MIG Yaskawa Motoman</option>
+              </select>
+            </div>
+
+            <div class="linha-dupla">
+              <div class="campo">
+                <label>Nível de Prioridade *</label>
+                <select id="os-prioridade" required>
+                  <option value="">Selecione a prioridade...</option>
+                  <option value="Crítica (Linha Parada)">Crítica (Linha Parada)</option>
+                  <option value="Alta (Risco de Parada)">Alta (Risco de Parada)</option>
+                  <option value="Normal (Preventiva)">Normal (Preventiva)</option>
+                </select>
+              </div>
+
+              <div class="campo">
+                <label>Nome / Matrícula do Solicitante *</label>
+                <input type="text" id="os-solicitante" placeholder="Ex: Carlos Silva (Mat. 4092)" required>
+              </div>
+            </div>
+
+            <div class="linha-dupla">
+              <div class="campo">
+                <label>E-mail Corporativo *</label>
+                <input type="email" id="os-email" placeholder="tecnico@metalurgica.com.br" required>
+              </div>
+
+              <div class="campo">
+                <label>Telefone / Celular de Turno *</label>
+                <input type="text" id="os-telefone" placeholder="(49) 99988-7766" required>
+              </div>
+            </div>
+
+            <div class="campo">
+              <label>Diagnóstico Inicial / Sintoma Observado *</label>
+              <textarea id="os-descricao" rows="4" placeholder="Descreva o código de alarme na IHM, ruído anormal, temperatura medida ou peça danificada (mínimo 15 caracteres)..." required></textarea>
+            </div>
+
+            <div class="botoes-form">
+              <button type
